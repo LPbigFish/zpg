@@ -3,6 +3,7 @@
 #include <glad/gl.h>
 #include <glm/ext/vector_float3.hpp>
 #include <glm/geometric.hpp>
+#include <optional>
 #include <print>
 #include <utility>
 
@@ -11,11 +12,11 @@ auto stencil_button(
     const glm::dvec2& cursor,
     glm::ivec2 window_size,
     glm::ivec2 framebuffer_size
-) -> void {
+) -> std::optional<zpg::core::PixelHit> {
     if (window_size.x <= 0 || window_size.y <= 0 || framebuffer_size.x <= 0
         || framebuffer_size.y <= 0 || cursor.x < 0 || cursor.x >= window_size.x
         || cursor.y < 0 || cursor.y >= window_size.y) {
-        return;
+        return std::nullopt;
     }
 
     const auto x
@@ -33,19 +34,19 @@ auto stencil_button(
     glReadPixels(x, y, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &depth);
     glReadPixels(x, y, 1, 1, GL_STENCIL_INDEX, GL_UNSIGNED_INT, &index);
 
-    std::println(
-        "Clicked on framebuffer pixel {}, {}, color {:02x}{:02x}{:02x}{:02x}, "
-        "depth {}, "
-        "stencil index {}",
+    std::print(
+        "stencil click: {} {} {} {} {} {}\n",
         x,
         y,
         color[0],
         color[1],
         color[2],
-        color[3],
-        depth,
         index
     );
+
+    return std::optional{
+      zpg::core::PixelHit{.id = index, .depth = depth, .pixel = {x, y}}
+    };
 }
 } // namespace
 
@@ -156,12 +157,19 @@ auto InputManager::update(Camera& camera, float dt) -> void {
     }
 }
 
+auto InputManager::is_key_down(int key) const noexcept -> bool {
+    return key >= 0 && key <= GLFW_KEY_LAST
+        && keys.at(static_cast<std::size_t>(key));
+}
+
 auto InputManager::process_stencil_click(
     glm::ivec2 window_size, glm::ivec2 framebuffer_size
-) -> void {
+) -> std::optional<PixelHit> {
     if (auto click = std::exchange(pending_stencil_click, std::nullopt)) {
-        stencil_button(*click, window_size, framebuffer_size);
+        return stencil_button(*click, window_size, framebuffer_size);
     }
+
+    return std::nullopt;
 }
 
 } // namespace zpg::core

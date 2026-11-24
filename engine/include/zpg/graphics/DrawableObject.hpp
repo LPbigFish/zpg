@@ -32,6 +32,11 @@ class DrawableObject final: public SceneNode {
     auto draw() noexcept -> void;
 
     [[nodiscard]] auto get_id() const noexcept -> GLint;
+
+    [[nodiscard]] static auto can_allocate_pick_id() noexcept -> bool {
+        return next_id <= 0xFF;
+    }
+
     [[nodiscard]] auto get_program() const -> const ShaderProgram&;
 
     DrawableObject(DrawableObject&& other) noexcept;

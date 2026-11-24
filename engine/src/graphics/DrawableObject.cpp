@@ -52,7 +52,7 @@ auto DrawableObject::render_in_world(const glm::mat4& mat) -> void {
         shader_program->set_uniform(loc, mat);
     }
     model->bind();
-    glStencilFunc(GL_ALWAYS, get_id(), 0xFF);
+    glStencilFunc(GL_ALWAYS, get_id() <= 0xFF ? get_id() : 0, 0xFF);
     glDrawArrays(GL_TRIANGLES, 0, model->get_count());
     Model::unbind();
     shader_program->unset_shader_program();

@@ -42,6 +42,8 @@ class Camera {
     [[nodiscard]] auto get_view() const -> const glm::mat4&;
     [[nodiscard]] auto get_projection() const -> const glm::mat4&;
 
+    [[nodiscard]] auto get_position() const noexcept -> const glm::vec3&;
+
     auto attach(const std::shared_ptr<CameraObserver>& observer) -> void;
     auto detach(const CameraObserver* observer) -> void;
     auto publish() -> void;

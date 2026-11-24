@@ -81,7 +81,7 @@ auto Application::init() -> void {
     double cursor_x{};
     double cursor_y{};
     glfwGetCursorPos(window->get(), &cursor_x, &cursor_y);
-    input_manager.on_cursor({cursor_x, cursor_y});
+    input_manager.on_cursor({.x=cursor_x, .y=cursor_y});
 
     Application::print_info();
     Application::refresh_window_title();
@@ -116,6 +116,21 @@ auto Application::create_callbacks() -> void {
             }
 
             switch (event.key) {
+                case GLFW_KEY_P:
+                case GLFW_KEY_I:
+                case GLFW_KEY_M:
+                    this->click_mode
+                        = event.key == GLFW_KEY_P ? ClickMode::Select
+                        : event.key == GLFW_KEY_I ? ClickMode::Insert
+                                                  : ClickMode::Move;
+                    this->input_manager.reset_cursor();
+                    if (!this->scenes.empty()) {
+                        this->scenes[this->current_scene_index]->click(
+                            this->click_mode, 0, std::nullopt
+                        );
+                    }
+                    this->refresh_window_title();
+                    break;
                 case GLFW_KEY_F3:
                     this->update_viewport_on_resize
                         = !this->update_viewport_on_resize;
@@ -165,7 +180,6 @@ auto Application::create_callbacks() -> void {
                 Renderer::set_viewport(event.width, event.height);
             }
 
-            // Task 2c/2d: break/restore the resize handling on demand.
             if (this->update_projection_on_resize && !this->scenes.empty()) {
                 this->scenes[this->current_scene_index]->get_camera().resize(
                     event.width, event.height
@@ -197,15 +211,22 @@ auto Application::switch_scene(std::size_t index) -> void {
         scene.get_camera().resize(width, height);
     }
     scene.activate();
+    click_mode = ClickMode::Select;
+    scene.click(click_mode, 0, std::nullopt);
+    refresh_window_title();
 }
 
 auto Application::refresh_window_title() const -> void {
     glfwSetWindowTitle(
         this->window->get(),
         std::format(
-            "ZPG  [F3 viewport:{}]  [F4 perspektiva:{}]",
+            "ZPG  [F3 viewport:{}]  [F4 perspektiva:{}]  [P select / I insert "
+            "/ M move: {}]",
             this->update_viewport_on_resize ? "on" : "off",
-            this->update_projection_on_resize ? "on" : "off"
+            this->update_projection_on_resize ? "on" : "off",
+            this->click_mode == ClickMode::Select   ? "select"
+            : this->click_mode == ClickMode::Insert ? "insert"
+                                                    : "move"
         )
             .c_str()
     );
@@ -472,10 +493,24 @@ auto Application::run() -> void {
         glfwGetFramebufferSize(
             window->get(), &framebuffer_width, &framebuffer_height
         );
-        input_manager.process_stencil_click(
-            {window_width, window_height},
-            {framebuffer_width, framebuffer_height}
-        );
+
+        if (auto hit = input_manager.process_stencil_click(
+                {window_width, window_height},
+                {framebuffer_width, framebuffer_height}
+            )) {
+            glm::ivec4 viewport{};
+            glGetIntegerv(GL_VIEWPORT, &viewport[0]);
+
+            scene.click(
+                click_mode,
+                hit->id,
+                hit->unproject(
+                    scene.get_camera().get_view(),
+                    scene.get_camera().get_projection(),
+                    viewport
+                )
+            );
+        }
 
         glfwSwapBuffers(window->get());
     }

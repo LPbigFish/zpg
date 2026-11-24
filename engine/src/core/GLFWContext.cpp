@@ -16,6 +16,7 @@ GLFWContext::GLFWContext() {
     if (!glfwInit()) {
         throw std::runtime_error{"Failed to initialize GLFW library"};
     }
+    glfwWindowHint(GLFW_STENCIL_BITS, 8);
 }
 
 GLFWContext::~GLFWContext() {

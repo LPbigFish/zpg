@@ -2,6 +2,7 @@
 
 #include "zpg/core/Camera.hpp"
 #include "zpg/core/GFObserver.hpp"
+#include "zpg/core/PixelHit.hpp"
 #include <GLFW/glfw3.h>
 #include <array>
 #include <glm/ext/vector_double2.hpp>
@@ -31,9 +32,10 @@ struct InputManager {
     auto on_focus(bool focused) -> void;
     auto reset_cursor() -> void;
     auto update(Camera& camera, float dt) -> void;
+    [[nodiscard]] auto is_key_down(int key) const noexcept -> bool;
 
     auto
     process_stencil_click(glm::ivec2 window_size, glm::ivec2 framebuffer_size)
-        -> void;
+        -> std::optional<zpg::core::PixelHit>;
 };
 } // namespace zpg::core

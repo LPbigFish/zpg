@@ -99,6 +99,10 @@ auto Camera::attach(const std::shared_ptr<CameraObserver>& observer) -> void {
     observer->on_camera_changed(view_matrix, projection_matrix);
 }
 
+auto Camera::get_position() const noexcept -> const glm::vec3& {
+    return position;
+}
+
 auto Camera::detach(const CameraObserver* observer) -> void {
     std::erase_if(observers, [&](const auto& weak) -> auto {
         const auto locked = weak.lock();

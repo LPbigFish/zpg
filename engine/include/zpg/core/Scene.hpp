@@ -6,6 +6,7 @@
 #include "zpg/graphics/SceneNode.hpp"
 #include "zpg/graphics/Skybox.hpp"
 #include <concepts>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -13,12 +14,24 @@
 
 namespace zpg::core {
 
+enum class ClickMode : std::uint8_t {
+    Select,
+    Insert,
+    Move,
+};
+
 class Scene {
+    using ClickHandler
+        = std::function<void(ClickMode, GLuint, std::optional<glm::vec3>)>;
+    using UpdateHandler = std::function<void(float)>;
+
     graphics::Group root;
     core::Camera camera;
     std::unique_ptr<graphics::Skybox> skybox;
 
-    std::function<void(float)> update_callback;
+    UpdateHandler update_callback;
+
+    ClickHandler click_callback;
 
     friend class Renderer;
     auto render() -> void;
@@ -59,6 +72,17 @@ class Scene {
         -> graphics::SceneNode&;
 
     auto set_skybox(std::unique_ptr<graphics::Skybox> skybox) -> void;
+
+    auto set_click_handler(ClickHandler handler) -> void {
+        click_callback = std::move(handler);
+    }
+
+    auto click(ClickMode mode, GLuint id, std::optional<glm::vec3> world)
+        -> void {
+        if (click_callback) {
+            click_callback(mode, id, world);
+        }
+    }
 
     auto add_group() -> graphics::Group&;
 

@@ -19,8 +19,8 @@ class Application {
     std::size_t current_scene_index{0};
 
     InputManager input_manager;
+    ClickMode click_mode{ClickMode::Select};
 
-    // Task 2c/2d: toggles for the resize demo (F3 = viewport, F4 = aspect).
     bool update_viewport_on_resize{true};
     bool update_projection_on_resize{true};
 
