@@ -81,7 +81,7 @@ auto Application::init() -> void {
     double cursor_x{};
     double cursor_y{};
     glfwGetCursorPos(window->get(), &cursor_x, &cursor_y);
-    input_manager.on_cursor({.x=cursor_x, .y=cursor_y});
+    input_manager.on_cursor({.x = cursor_x, .y = cursor_y});
 
     Application::print_info();
     Application::refresh_window_title();
@@ -258,6 +258,9 @@ auto Application::create_scenes() -> void {
     auto vs_texturing = zg::VertexShader::create("shaders/lighting.vert");
     auto fs_texturing = zg::FragmentShader::create("shaders/texturing.frag");
 
+    auto vs_multilight = zg::VertexShader::create("shaders/multiLight.vert");
+    auto fs_multilight = zg::FragmentShader::create("shaders/multiLight.frag");
+
     if (!vs) {
         std::println(stderr, "{}", vs.error());
         return;
@@ -386,13 +389,15 @@ auto Application::create_scenes() -> void {
         program->unset_shader_program();
     }
 
-    // Task 3: night forest programs
     auto forest_program
         = std::make_shared<zg::ShaderProgram>(*vs_lighting, *fs_forest);
     auto ground_program
         = std::make_shared<zg::ShaderProgram>(*vs_lighting, *fs_forest);
     auto firefly_program
         = std::make_shared<zg::ShaderProgram>(*vs_lighting, *fs_unlit);
+
+    auto multilight_program
+        = std::make_shared<zg::ShaderProgram>(*vs_multilight, *fs_multilight);
 
     // Scene 1
     //     auto scene1 =
@@ -451,6 +456,9 @@ auto Application::create_scenes() -> void {
     //         fixed_shader_program
     //     );
     //     this->add_scene(std::move(scene9));
+
+    auto scene6 = SceneBuilder::create_slenderman_scene(skybox_program, multilight_program, fixed_shader_program);
+    this->add_scene(std::move(scene6));
 
     auto scene10 = SceneBuilder::create_plain_scene(
         texturing_program, skybox_program, fixed_shader_program

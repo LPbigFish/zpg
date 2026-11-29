@@ -35,6 +35,8 @@ enum class ModelId : std::uint8_t {
     OrangeChair,
     Table,
     Whiteboard,
+    Terrain,
+    // DO NOT ADD ANYTHING UNDER
     Count,
 };
 

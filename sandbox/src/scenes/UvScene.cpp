@@ -9,6 +9,7 @@
 #include <memory>
 #include <print>
 #include <string>
+#include <string_view>
 
 auto SceneBuilder::create_plain_scene(
     const std::shared_ptr<zg::ShaderProgram>& shader_program,
@@ -17,7 +18,7 @@ auto SceneBuilder::create_plain_scene(
 ) -> std::unique_ptr<zc::Scene> {
     auto scene = std::make_unique<zc::Scene>();
 
-    const std::array<std::string, 6> skybox_faces{
+    const std::array<std::string_view, 6> skybox_faces{
       "assets/textures/skybox/posx.jpg",
       "assets/textures/skybox/negx.jpg",
       "assets/textures/skybox/posy.jpg",

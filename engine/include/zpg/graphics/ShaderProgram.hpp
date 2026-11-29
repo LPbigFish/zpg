@@ -1,6 +1,7 @@
 #pragma once
 #include "zpg/core/CameraObserver.hpp"
 #include "zpg/core/GlType.hpp"
+#include "zpg/graphics/Material.hpp"
 #include "zpg/graphics/Shader.hpp"
 #include <concepts>
 #include <glm/ext/matrix_float4x4.hpp>
@@ -120,6 +121,24 @@ class ShaderProgram final: public core::CameraObserver {
                              || std::same_as<U, GLboolean>) {
             glUniform4i(location, v0, v1, v2, v3);
         }
+    }
+
+    template<typename... Args>
+    auto send(std::string_view name, Args&&... args) -> void {
+        if (const auto location = get_uniform_location(name); location != -1) {
+            set_uniform(location, std::forward<Args>(args)...);
+        }
+    }
+
+    auto send(std::string_view name, const glm::vec3& value) -> void {
+        send(name, value.x, value.y, value.z);
+    }
+
+    auto send_material(const Material& m) -> void {
+        send("material.ambient", m.ambient);
+        send("material.diffuse", m.diffuse);
+        send("material.specular", m.specular);
+        send("material.shininess", m.shininess);
     }
 
     auto set_uniform(GLint location, const glm::mat4& matrix) -> void;

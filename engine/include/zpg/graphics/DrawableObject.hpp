@@ -1,5 +1,6 @@
 #pragma once
 
+#include "zpg/graphics/Material.hpp"
 #include "zpg/graphics/Model.hpp"
 #include "zpg/graphics/SceneNode.hpp"
 #include "zpg/graphics/ShaderProgram.hpp"
@@ -17,6 +18,7 @@ class DrawableObject final: public SceneNode {
     std::shared_ptr<const Model> model;
     std::shared_ptr<ShaderProgram> shader_program;
     std::optional<std::shared_ptr<Texture>> texture;
+    Material material{};
 
     auto render_in_world(const glm::mat4& mat) -> void override;
 
@@ -35,6 +37,21 @@ class DrawableObject final: public SceneNode {
 
     [[nodiscard]] static auto can_allocate_pick_id() noexcept -> bool {
         return next_id <= 0xFF;
+    }
+
+    auto set_material(const Material& value) noexcept -> DrawableObject& {
+        material = value;
+        return *this;
+    }
+
+    [[nodiscard]]
+    auto get_material() noexcept -> Material& {
+        return material;
+    }
+
+    [[nodiscard]]
+    auto get_material() const noexcept -> const Material& {
+        return material;
     }
 
     [[nodiscard]] auto get_program() const -> const ShaderProgram&;

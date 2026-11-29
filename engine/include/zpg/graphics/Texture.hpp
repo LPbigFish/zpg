@@ -2,6 +2,8 @@
 #include <array>
 #include <expected>
 #include <glad/gl.h>
+#include <memory>
+#include <print>
 #include <string>
 
 namespace zpg::graphics {
@@ -22,13 +24,19 @@ class Texture {
     static auto create(const std::string& path)
         -> std::expected<Texture, std::string>;
 
-    static auto create_cubemap(const std::string paths[6])
-        -> std::expected<Texture, std::string>;
-
-    static auto create_cube_map(const std::array<std::string, 6>& faces)
+    static auto create_cubemap(const std::array<std::string_view, 6>& paths)
         -> std::expected<Texture, std::string>;
 
     [[nodiscard]] auto get_id() const noexcept -> GLuint;
 };
 
+[[nodiscard]] static inline auto load_texture(const std::string& path)
+    -> std::shared_ptr<Texture> {
+    auto texture = Texture::create(path);
+    if (!texture) {
+        std::println(stderr, "Failed to load texture: {}", texture.error());
+        return nullptr;
+    }
+    return std::make_shared<Texture>(std::move(*texture));
+}
 } // namespace zpg::graphics

@@ -1,4 +1,5 @@
 #include "zpg/graphics/DrawableObject.hpp"
+#include "zpg/graphics/Material.hpp"
 #include <memory>
 #include <optional>
 #include <utility>
@@ -16,7 +17,7 @@ DrawableObject::DrawableObject(
 DrawableObject::DrawableObject(DrawableObject&& other) noexcept:
     id{std::exchange(other.id, 0)}, model{std::move(other.model)},
     shader_program{std::move(other.shader_program)},
-    texture{std::move(other.texture)} {
+    texture{std::move(other.texture)}, material{other.material} {
     move_transform_from(other);
 }
 
@@ -31,12 +32,18 @@ auto DrawableObject::get_id() const noexcept -> GLint {
 auto DrawableObject::render_in_world(const glm::mat4& mat) -> void {
     shader_program->set_shader_program();
 
-    if (texture) {
+    shader_program->send_material(material);
+
+    auto has_texture = static_cast<GLint>(
+        texture.has_value() && static_cast<bool>(*texture)
+    );
+
+    shader_program->send("hasTexture", has_texture);
+
+    if (has_texture) {
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, (*texture)->get_id());
-        shader_program->set_uniform(
-            shader_program->get_uniform_location("textureUnitID"), GLint{0}
-        );
+        shader_program->send("textureUnitID", GLint{0});
     }
 
     const glm::mat3 normal_matrix

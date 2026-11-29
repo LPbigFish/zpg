@@ -39,8 +39,8 @@ class Camera {
 
     [[nodiscard]] auto front() const -> glm::vec3;
 
-    [[nodiscard]] auto get_view() const -> const glm::mat4&;
-    [[nodiscard]] auto get_projection() const -> const glm::mat4&;
+    [[nodiscard]] auto get_view() const noexcept -> const glm::mat4&;
+    [[nodiscard]] auto get_projection() const noexcept -> const glm::mat4&;
 
     [[nodiscard]] auto get_position() const noexcept -> const glm::vec3&;
 

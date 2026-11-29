@@ -72,11 +72,11 @@ auto Camera::get_resolution() const -> const glm::vec2& {
     return resolution;
 }
 
-auto Camera::get_view() const -> const glm::mat4& {
+auto Camera::get_view() const noexcept -> const glm::mat4& {
     return view_matrix;
 }
 
-auto Camera::get_projection() const -> const glm::mat4& {
+auto Camera::get_projection() const noexcept -> const glm::mat4& {
     return projection_matrix;
 }
 

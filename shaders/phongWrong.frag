@@ -24,9 +24,6 @@ void main() {
 
     vec3 u_color = (all(equal(color, -vec3(1.0))) ? vertexColor : color);
 
-    // Task 2a: specular WITHOUT the back-side clamp. Diffuse stays clamped
-    // (otherwise negative light would darken), but the mirror term leaks
-    // through the side facing away from the light.
     float dotProduct = dot(lightDir, normal);
     float spec = pow(max(dot(viewDir, reflectionDir), 0.0), shininess);
 

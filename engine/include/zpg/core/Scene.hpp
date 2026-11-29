@@ -3,6 +3,7 @@
 #include "zpg/core/Camera.hpp"
 #include "zpg/graphics/DrawableObject.hpp"
 #include "zpg/graphics/Group.hpp"
+#include "zpg/graphics/LightContainer.hpp"
 #include "zpg/graphics/SceneNode.hpp"
 #include "zpg/graphics/Skybox.hpp"
 #include <concepts>
@@ -25,13 +26,18 @@ class Scene {
         = std::function<void(ClickMode, GLuint, std::optional<glm::vec3>)>;
     using UpdateHandler = std::function<void(float)>;
 
+    graphics::LightContainer lights;
     graphics::Group root;
     core::Camera camera;
     std::unique_ptr<graphics::Skybox> skybox;
 
     UpdateHandler update_callback;
-
     ClickHandler click_callback;
+
+    std::vector<std::weak_ptr<graphics::ShaderProgram>> lighting_programs;
+
+    graphics::SpotLight* flashlight{nullptr};
+    glm::vec3 ambient_light{0.15f};
 
     friend class Renderer;
     auto render() -> void;
@@ -90,6 +96,24 @@ class Scene {
     auto add_group(T transformation) -> graphics::Group& {
         return root.add_group(std::move(transformation));
     }
+
+    template<graphics::LightSource T> auto add_light(T light) -> T& {
+        return lights.add(std::move(light));
+    }
+
+    auto set_ambient_light(const glm::vec3& color) noexcept -> void {
+        ambient_light = color;
+    }
+
+    auto register_lighting_program(
+        const std::shared_ptr<graphics::ShaderProgram>& program
+    ) -> void;
+
+    auto create_flashlight(graphics::SpotLight light) -> graphics::SpotLight&;
+
+    auto toggle_flashlight() noexcept -> void;
+
+    auto cycle_flashlight_falloff() noexcept -> void;
 };
 
 } // namespace zpg::core

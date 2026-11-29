@@ -33,7 +33,7 @@ class Skybox final {
     static auto create(
         const std::shared_ptr<ShaderProgram>& shader_program,
         std::shared_ptr<const Model> model,
-        std::span<const std::string, 6> face_paths
+        const std::array<std::string_view, 6>& face_paths
     ) -> std::expected<Skybox, std::string>;
 
     auto render(const core::Camera& camera) const -> void;

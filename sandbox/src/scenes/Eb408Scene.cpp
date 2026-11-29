@@ -29,15 +29,7 @@ struct MovingChair {
     }
 };
 
-[[nodiscard]] auto load_texture(const std::string& path)
-    -> std::shared_ptr<zg::Texture> {
-    auto texture = zg::Texture::create(path);
-    if (!texture) {
-        std::println(stderr, "Failed to load texture: {}", texture.error());
-        return nullptr;
-    }
-    return std::make_shared<zg::Texture>(std::move(*texture));
-}
+using zg::load_texture;
 } // namespace
 
 auto SceneBuilder::create_eb408_scene(

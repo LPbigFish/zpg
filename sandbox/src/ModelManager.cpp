@@ -4,6 +4,7 @@
 #include "models/EB408/SM_Table.hpp"
 #include "models/EB408/SM_Whiteboard.hpp"
 #include "models/Fiona.hpp"
+#include "models/Plane.hpp"
 #include "models/SM_Door.hpp"
 #include "models/SM_DoorFrame.hpp"
 #include "models/SM_Model.hpp"
@@ -225,6 +226,9 @@ auto ModelManager::preload() -> std::expected<void, std::string> {
             return r;
         }
         if (auto r = load(ModelId::Skybox, models::skybox); !r) {
+            return r;
+        }
+        if (auto r = load(ModelId::Terrain, models::plane); !r) {
             return r;
         }
         return load(ModelId::UvPlain, models::uv_plain);
