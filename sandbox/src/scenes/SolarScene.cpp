@@ -17,32 +17,13 @@ auto SceneBuilder::create_solar_scene(
             for (const auto& program :
                  {ambient_program, phong_program, blinn_program}) {
                 program->set_shader_program();
-
-                auto lp = program->get_uniform_location("lightPosition");
-
-                if (lp != -1) {
-                    program->set_uniform(lp, 0.f, 0.f, 0.f);
-                }
-
-                auto color = program->get_uniform_location("color");
-
-                if (color != -1) {
-                    program->set_uniform(color, -1.f, -1.f, -1.f);
-                }
-
+                program->send("lightPosition", 0.f, 0.f, 0.f);
+                program->send("color", -1.f, -1.f, -1.f);
                 program->unset_shader_program();
             }
-
-            {
-                ambient_program->set_shader_program();
-                ambient_program->set_uniform(
-                    ambient_program->get_uniform_location("ambient"),
-                    1.5f,
-                    1.5f,
-                    1.5f
-                );
-                ambient_program->unset_shader_program();
-            }
+            ambient_program->set_shader_program();
+            ambient_program->send("ambient", 1.5f, 1.5f, 1.5f);
+            ambient_program->unset_shader_program();
         }
     );
 

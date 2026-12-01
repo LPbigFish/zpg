@@ -24,6 +24,7 @@
 #include <array>
 #include <glm/ext/vector_float3.hpp>
 #include <span>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -128,6 +129,18 @@ constexpr std::array<float, 18> TRIANGLE_B{
 auto ModelManager::instance() -> ModelManager& {
     static ModelManager manager;
     return manager;
+}
+
+auto ModelManager::load(ModelId id, const zpg::graphics::MeshData& mesh)
+    -> std::expected<void, std::string> {
+    auto model = zpg::graphics::Model::create(mesh);
+    if (!model) {
+        return std::unexpected{std::move(model).error()};
+    }
+
+    models.at(static_cast<std::size_t>(id))
+        = std::make_shared<const zpg::graphics::Model>(std::move(*model));
+    return {};
 }
 
 // NOLINTNEXTLINE(readability-function-cognitive-complexity)

@@ -1,5 +1,4 @@
 #include "zpg/core/Scene.hpp"
-#include "zpg/graphics/LightSender.hpp"
 #include <algorithm>
 #include <glm/ext/vector_float3.hpp>
 #include <utility>
@@ -7,38 +6,7 @@
 namespace zpg::core {
 
 Scene::Scene():
-    root{[this](const auto& program) -> void { camera.attach(program); }} {}
-
-auto Scene::render() -> void {
-    if (flashlight) {
-        flashlight->position = camera.get_position();
-        flashlight->direction = camera.front();
-    }
-
-    for (const auto& entry : lighting_programs) {
-        if (auto program = entry.lock()) {
-            program->set_shader_program();
-
-            graphics::send_lights(*program, lights);
-
-            program->send(
-                "ambientLight",
-                ambient_light.x,
-                ambient_light.y,
-                ambient_light.z
-            );
-            program->send("viewPosition", camera.get_position());
-
-            program->unset_shader_program();
-        }
-    }
-
-    if (skybox) {
-        skybox->render(camera);
-    }
-
-    root.render(glm::mat4{1.f});
-}
+    root{[this](const auto& program) -> void { observe_program(program); }} {}
 
 auto Scene::get_camera() noexcept -> Camera& {
     return camera;
@@ -51,6 +19,13 @@ auto Scene::activate() -> void {
 auto Scene::observe_program(
     const std::shared_ptr<graphics::ShaderProgram>& program
 ) -> void {
+    const auto exists
+        = std::ranges::any_of(camera_programs, [&](const auto& entry) -> bool {
+              return entry.lock() == program;
+          });
+    if (!exists) {
+        camera_programs.emplace_back(program);
+    }
     camera.attach(program);
 }
 
@@ -62,6 +37,20 @@ auto Scene::update(float dt) -> void {
     if (update_callback) {
         update_callback(dt);
     }
+    if (flashlight) {
+        flashlight->position = camera.get_position();
+        flashlight->direction = camera.front();
+    }
+}
+
+auto Scene::add_object(
+    std::shared_ptr<const graphics::Model> model,
+    std::shared_ptr<graphics::ShaderProgram> shader_program,
+    std::optional<std::shared_ptr<graphics::Texture>> texture
+) -> graphics::DrawableObject& {
+    return root.add_object(
+        std::move(model), std::move(shader_program), std::move(texture)
+    );
 }
 
 auto Scene::add_node(std::unique_ptr<graphics::SceneNode> node)
@@ -75,6 +64,42 @@ auto Scene::set_skybox(std::unique_ptr<graphics::Skybox> _skybox) -> void {
 
 auto Scene::add_group() -> graphics::Group& {
     return root.add_group();
+}
+
+auto Scene::set_click_handler(ClickHandler handler) -> void {
+    click_callback = std::move(handler);
+}
+
+auto Scene::click(ClickMode mode, GLuint id, std::optional<glm::vec3> world)
+    -> void {
+    if (id != 0 && id <= InteractionRegistry::capacity()) {
+        const InteractionEvent event{
+          .id = static_cast<InteractionId>(id),
+          .mode = mode,
+          .world_position = world
+        };
+        if (interactions.dispatch(event)) {
+            return;
+        }
+    }
+
+    if (click_callback) {
+        click_callback(mode, id, world);
+    }
+}
+
+auto Scene::remove_interaction(graphics::DrawableObject& object) noexcept
+    -> void {
+    interactions.remove(object.interaction_id);
+    object.interaction_id = NO_INTERACTION;
+}
+
+auto Scene::can_allocate_interaction() const noexcept -> bool {
+    return interactions.can_allocate();
+}
+
+auto Scene::set_ambient_light(const glm::vec3& color) noexcept -> void {
+    ambient_light = color;
 }
 
 auto Scene::register_lighting_program(

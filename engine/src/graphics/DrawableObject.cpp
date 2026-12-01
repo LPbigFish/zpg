@@ -15,14 +15,11 @@ DrawableObject::DrawableObject(
     texture{std::move(texture)} {}
 
 DrawableObject::DrawableObject(DrawableObject&& other) noexcept:
-    id{std::exchange(other.id, 0)}, model{std::move(other.model)},
+    interaction_id{std::exchange(other.interaction_id, core::NO_INTERACTION)},
+    model{std::move(other.model)},
     shader_program{std::move(other.shader_program)},
     texture{std::move(other.texture)}, material{other.material} {
     move_transform_from(other);
-}
-
-auto DrawableObject::get_id() const noexcept -> GLint {
-    return id;
 }
 
 [[nodiscard]] auto DrawableObject::get_program() const -> const ShaderProgram& {
@@ -58,10 +55,12 @@ auto DrawableObject::render_in_world(const glm::mat4& mat) -> void {
         loc != -1) {
         shader_program->set_uniform(loc, mat);
     }
+
     model->bind();
-    glStencilFunc(GL_ALWAYS, get_id() <= 0xFF ? get_id() : 0, 0xFF);
+    glStencilFunc(GL_ALWAYS, static_cast<GLint>(interaction_id), 0xFF);
     glDrawArrays(GL_TRIANGLES, 0, model->get_count());
     Model::unbind();
+
     shader_program->unset_shader_program();
 }
 

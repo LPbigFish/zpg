@@ -9,11 +9,22 @@
 #include <print>
 #include <string_view>
 #include <type_traits>
+#include <utility>
+
+namespace zpg::core {
+class Renderer;
+}
 
 namespace zpg::graphics {
 
 class ShaderProgram final: public core::CameraObserver {
     GLuint id;
+    glm::mat4 camera_view{1.f};
+    glm::mat4 camera_projection{1.f};
+    bool camera_dirty{true};
+
+    friend class core::Renderer;
+    auto upload_camera() -> void;
 
   public:
     ShaderProgram() = delete;
@@ -125,21 +136,15 @@ class ShaderProgram final: public core::CameraObserver {
 
     template<typename... Args>
     auto send(std::string_view name, Args&&... args) -> void {
+        set_shader_program();
         if (const auto location = get_uniform_location(name); location != -1) {
             set_uniform(location, std::forward<Args>(args)...);
         }
     }
 
-    auto send(std::string_view name, const glm::vec3& value) -> void {
-        send(name, value.x, value.y, value.z);
-    }
+    auto send(std::string_view name, const glm::vec3& value) -> void;
 
-    auto send_material(const Material& m) -> void {
-        send("material.ambient", m.ambient);
-        send("material.diffuse", m.diffuse);
-        send("material.specular", m.specular);
-        send("material.shininess", m.shininess);
-    }
+    auto send_material(const Material& m) -> void;
 
     auto set_uniform(GLint location, const glm::mat4& matrix) -> void;
 

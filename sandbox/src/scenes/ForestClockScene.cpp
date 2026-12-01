@@ -85,14 +85,12 @@ auto SceneBuilder::create_forest_clock_scene(
         const auto time = *std::localtime(&now);
 
         clock_shader_program->set_shader_program();
-
-        clock_shader_program->set_uniform(
-            clock_shader_program->get_uniform_location("clockTime"),
+        clock_shader_program->send(
+            "clockTime",
             static_cast<float>(time.tm_hour % 12) / 12,
             static_cast<float>(time.tm_min) / 60,
             static_cast<float>(time.tm_sec % 60) / 60
         );
-
         clock_shader_program->unset_shader_program();
     });
 

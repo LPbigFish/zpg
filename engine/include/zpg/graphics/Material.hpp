@@ -1,5 +1,6 @@
 #pragma once
 
+#include <glm/ext/vector_float3.hpp>
 #include <glm/vec3.hpp>
 
 namespace zpg::graphics {
@@ -14,10 +15,10 @@ struct Material {
 
 namespace materials {
 inline const Material wood{
-  .ambient = {0.15f, 0.15f, 0.15f},
-  .diffuse = {1.f, 1.f, 1.f},
-  .specular = {0.04f, 0.04f, 0.04f},
-  .shininess = 8.f
+  .ambient = glm::vec3{0.05f},
+  .diffuse = glm::vec3{0.5f},
+  .specular = glm::vec3{0.0f},
+  .shininess = 1.f
 };
 
 inline const Material grass{
@@ -38,7 +39,7 @@ inline const Material slenderman{
   .ambient = {0.2f, 0.2f, 0.2f},
   .diffuse = {1.f, 1.f, 1.f},
   .specular = {0.05f, 0.05f, 0.05f},
-  .shininess = 8.f
+  .shininess = 2.f
 };
 } // namespace materials
 

@@ -33,13 +33,7 @@ class Model {
     }
 
     static auto create(const MeshData& data)
-        -> std::expected<Model, std::string> {
-        auto vertex_array = VertexArray::create(data.vertices, data.layout);
-        if (!vertex_array) {
-            return std::unexpected{std::move(vertex_array).error()};
-        }
-        return Model{std::move(*vertex_array)};
-    }
+        -> std::expected<Model, std::string>;
 
     [[nodiscard]] auto get_count() const noexcept -> GLsizei;
 

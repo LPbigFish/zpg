@@ -1,9 +1,20 @@
 #include "zpg/graphics/Texture.hpp"
+#include <format>
+#include <print>
 #include <utility>
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
 
 namespace zpg::graphics {
+
+auto load_texture(const std::string& path) -> std::shared_ptr<Texture> {
+    auto texture = Texture::create(path);
+    if (!texture) {
+        std::println(stderr, "Failed to load texture: {}", texture.error());
+        return nullptr;
+    }
+    return std::make_shared<Texture>(std::move(*texture));
+}
 
 Texture::Texture(GLuint id): id{id} {}
 

@@ -35,17 +35,7 @@ class Group final: public SceneNode {
         std::shared_ptr<const Model> model,
         std::shared_ptr<ShaderProgram> shader_program,
         std::optional<std::shared_ptr<Texture>> texture = std::nullopt
-    ) -> DrawableObject& {
-        if (observer) {
-            observer(shader_program);
-        }
-
-        return add(
-            std::make_unique<DrawableObject>(
-                std::move(model), std::move(shader_program), std::move(texture)
-            )
-        );
-    }
+    ) -> DrawableObject&;
 
     auto add_group() -> Group&;
 

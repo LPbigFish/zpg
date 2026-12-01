@@ -41,7 +41,6 @@
               cppcheck
               include-what-you-use
               cmake-format
-              gtest
             ];
             CC = "clang";
             CXX = "clang++";

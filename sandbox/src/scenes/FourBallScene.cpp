@@ -29,25 +29,9 @@ auto SceneBuilder::create_four_ball_scene(
     scene->set_update([programs](float) -> void {
         for (const auto& program : programs) {
             program->set_shader_program();
-
-            auto lp = program->get_uniform_location("lightPosition");
-
-            if (lp != -1) {
-                program->set_uniform(lp, 0.f, 0.f, 0.f);
-            }
-
-            auto color = program->get_uniform_location("color");
-
-            if (color != -1) {
-                program->set_uniform(color, 0.385f, 0.647f, 0.812f);
-            }
-
-            auto ambient = program->get_uniform_location("ambient");
-
-            if (ambient != -1) {
-                program->set_uniform(ambient, 0.1f, 0.1f, 0.1f);
-            }
-
+            program->send("lightPosition", 0.f, 0.f, 0.f);
+            program->send("color", 0.385f, 0.647f, 0.812f);
+            program->send("ambient", 0.1f, 0.1f, 0.1f);
             program->unset_shader_program();
         }
     });

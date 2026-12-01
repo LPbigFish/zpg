@@ -75,7 +75,7 @@ auto poisson_disk(
              y <= std::min(cols - 1, cell.y + 2);
              y++) {
             for (int32_t x = std::max(0, cell.x - 2);
-                 x <= std::min(cols - 1, cell.x + 2);
+                 x <= std::min(rows - 1, cell.x + 2);
                  x++) {
                 const int32_t index = grid_at(x, y);
                 if (index == -1) {

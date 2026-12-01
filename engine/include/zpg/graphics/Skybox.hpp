@@ -6,7 +6,6 @@
 #include "zpg/graphics/Texture.hpp"
 #include <glm/ext/matrix_float4x4.hpp>
 #include <memory>
-#include <span>
 #include <string>
 
 namespace zpg::graphics {

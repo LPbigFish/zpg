@@ -17,9 +17,7 @@ auto SceneBuilder::create_basic_forest_scene(
         .add_transformation(zg::Scale{0.22f});
 
     shader_program_2->set_shader_program();
-    const auto location
-        = shader_program_2->get_uniform_location("fragmentColor");
-    shader_program_2->set_uniform(location, 1.f, 1.f, 0.f);
+    shader_program_2->send("fragmentColor", 1.f, 1.f, 0.f);
     shader_program_2->unset_shader_program();
 
     srand(777);

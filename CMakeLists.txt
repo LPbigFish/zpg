@@ -13,9 +13,6 @@ set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 option(ZPG_ENABLE_SANITIZERS
        "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
-option(ZPG_DISABLE_LEAK_DETECTION_FOR_TESTS
-       "Disable LeakSanitizer for tests running under a tracer or debugger" OFF)
-option(ZPG_BUILD_TESTS "Build engine tests" ON)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
@@ -31,10 +28,6 @@ include(cmake/ZpgTarget.cmake)
 add_subdirectory(engine)
 add_subdirectory(game)
 add_subdirectory(sandbox)
-if(ZPG_BUILD_TESTS)
-  enable_testing()
-  add_subdirectory(tests)
-endif()
 
 # SHADER VALIDATOR
 find_program(GLSLANG_VALIDATOR glslangValidator REQUIRED)

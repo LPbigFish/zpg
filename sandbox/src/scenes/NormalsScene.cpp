@@ -10,6 +10,9 @@ auto SceneBuilder::create_normals_scene(
     const std::shared_ptr<zg::ShaderProgram>& fixed_shader_program
 ) -> std::unique_ptr<zc::Scene> {
     auto scene = std::make_unique<zc::Scene>();
+    wrong_program->set_shader_program();
+    wrong_program->send("wrongNormals", GLint{1});
+    wrong_program->unset_shader_program();
 
     auto add_ball
         = [&scene](

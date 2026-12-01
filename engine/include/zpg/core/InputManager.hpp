@@ -2,12 +2,10 @@
 
 #include "zpg/core/Camera.hpp"
 #include "zpg/core/GFObserver.hpp"
-#include "zpg/core/PixelHit.hpp"
 #include <GLFW/glfw3.h>
 #include <array>
 #include <glm/ext/vector_double2.hpp>
 #include <glm/ext/vector_float2.hpp>
-#include <glm/ext/vector_int2.hpp>
 #include <optional>
 
 namespace zpg::core {
@@ -22,7 +20,7 @@ struct InputManager {
 
     glm::dvec2 cursor{0, 0};
     glm::vec2 mouse_delta{0.f};
-    std::optional<glm::dvec2> pending_stencil_click;
+    std::optional<glm::dvec2> pending_click;
 
   public:
     auto subscribe(gfobserver::GlfwObserver& observer) -> void;
@@ -34,8 +32,6 @@ struct InputManager {
     auto update(Camera& camera, float dt) -> void;
     [[nodiscard]] auto is_key_down(int key) const noexcept -> bool;
 
-    auto
-    process_stencil_click(glm::ivec2 window_size, glm::ivec2 framebuffer_size)
-        -> std::optional<zpg::core::PixelHit>;
+    [[nodiscard]] auto take_click() -> std::optional<glm::dvec2>;
 };
 } // namespace zpg::core

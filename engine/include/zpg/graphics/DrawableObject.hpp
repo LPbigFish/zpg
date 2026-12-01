@@ -1,5 +1,6 @@
 #pragma once
 
+#include "zpg/core/Interaction.hpp"
 #include "zpg/graphics/Material.hpp"
 #include "zpg/graphics/Model.hpp"
 #include "zpg/graphics/SceneNode.hpp"
@@ -10,10 +11,15 @@
 #include <memory>
 #include <optional>
 
+namespace zpg::core {
+class Scene;
+}
+
 namespace zpg::graphics {
 class DrawableObject final: public SceneNode {
-    inline static GLint next_id{1};
-    GLint id{next_id++};
+    friend class core::Scene;
+
+    core::InteractionId interaction_id{core::NO_INTERACTION};
 
     std::shared_ptr<const Model> model;
     std::shared_ptr<ShaderProgram> shader_program;
@@ -33,10 +39,9 @@ class DrawableObject final: public SceneNode {
 
     auto draw() noexcept -> void;
 
-    [[nodiscard]] auto get_id() const noexcept -> GLint;
-
-    [[nodiscard]] static auto can_allocate_pick_id() noexcept -> bool {
-        return next_id <= 0xFF;
+    [[nodiscard]]
+    auto get_material() const noexcept -> const Material& {
+        return material;
     }
 
     auto set_material(const Material& value) noexcept -> DrawableObject& {
@@ -45,20 +50,20 @@ class DrawableObject final: public SceneNode {
     }
 
     [[nodiscard]]
-    auto get_material() noexcept -> Material& {
-        return material;
+    auto get_interaction_id() const noexcept -> core::InteractionId {
+        return interaction_id;
     }
 
     [[nodiscard]]
-    auto get_material() const noexcept -> const Material& {
-        return material;
+    auto is_interactable() const noexcept -> bool {
+        return interaction_id != core::NO_INTERACTION;
     }
 
     [[nodiscard]] auto get_program() const -> const ShaderProgram&;
 
     DrawableObject(DrawableObject&& other) noexcept;
 
-    ~DrawableObject() = default;
+    ~DrawableObject() override = default;
     auto operator=(DrawableObject&& other) noexcept -> DrawableObject& = delete;
     DrawableObject(const DrawableObject& other) = delete;
     auto operator=(const DrawableObject& other) -> DrawableObject& = delete;

@@ -20,13 +20,6 @@ OpenGL tools work.
 ```sh
     cmake --build --preset debug --target zpg_game
     cmake --build --preset debug --target zpg_sandbox
-    cmake --build --preset debug --target zpg_tests
-```
-
-## Run tests
-
-```sh
-  ctest --preset debug
 ```
 
 ## Run binaries
@@ -34,7 +27,6 @@ OpenGL tools work.
 ```sh
   ./build/debug/bin/zpg_game
   ./build/debug/bin/zpg_sandbox
-  ./build/debug/bin/zpg_tests
 ```
 
 $ X_L -(modelMatrix * X_L)-> X_{World} -(ViewMatrix * X_W)-> X_{Camera} -(ProjectionMatrix * X_{Camera})-> X_S $

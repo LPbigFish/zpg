@@ -3,8 +3,8 @@
 #include <expected>
 #include <glad/gl.h>
 #include <memory>
-#include <print>
 #include <string>
+#include <string_view>
 
 namespace zpg::graphics {
 class Texture {
@@ -30,13 +30,6 @@ class Texture {
     [[nodiscard]] auto get_id() const noexcept -> GLuint;
 };
 
-[[nodiscard]] static inline auto load_texture(const std::string& path)
-    -> std::shared_ptr<Texture> {
-    auto texture = Texture::create(path);
-    if (!texture) {
-        std::println(stderr, "Failed to load texture: {}", texture.error());
-        return nullptr;
-    }
-    return std::make_shared<Texture>(std::move(*texture));
-}
+[[nodiscard]] auto load_texture(const std::string& path)
+    -> std::shared_ptr<Texture>;
 } // namespace zpg::graphics

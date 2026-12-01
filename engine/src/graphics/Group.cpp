@@ -20,6 +20,22 @@ auto Group::add(std::unique_ptr<SceneNode> child) -> SceneNode& {
     return result;
 }
 
+auto Group::add_object(
+    std::shared_ptr<const Model> model,
+    std::shared_ptr<ShaderProgram> shader_program,
+    std::optional<std::shared_ptr<Texture>> texture
+) -> DrawableObject& {
+    if (observer) {
+        observer(shader_program);
+    }
+
+    return add(
+        std::make_unique<DrawableObject>(
+            std::move(model), std::move(shader_program), std::move(texture)
+        )
+    );
+}
+
 auto Group::add_group() -> Group& {
     return add(std::make_unique<Group>(observer));
 }

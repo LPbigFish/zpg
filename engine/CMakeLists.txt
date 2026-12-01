@@ -2,12 +2,16 @@ add_library(
   zpg_engine STATIC
   src/core/GLFWContext.cpp
   src/core/InputManager.cpp
+  src/core/InteractionRegistry.cpp
+  src/core/PixelHit.cpp
   src/core/Window.cpp
   src/graphics/Model.cpp
   src/graphics/Rotation.cpp
   src/graphics/RotationRepeat.cpp
   src/graphics/Scale.cpp
+  src/graphics/Shader.cpp
   src/graphics/ShaderProgram.cpp
+  src/graphics/LightSender.cpp
   src/graphics/TransformationComposite.cpp
   src/graphics/Translation.cpp
   src/graphics/VertexArray.cpp

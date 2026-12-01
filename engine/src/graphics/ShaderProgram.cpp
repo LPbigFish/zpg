@@ -31,7 +31,9 @@ ShaderProgram::~ShaderProgram() {
 }
 
 ShaderProgram::ShaderProgram(ShaderProgram&& other) noexcept:
-    id{std::exchange(other.id, 0)} {}
+    id{std::exchange(other.id, 0)}, camera_view{other.camera_view},
+    camera_projection{other.camera_projection},
+    camera_dirty{std::exchange(other.camera_dirty, false)} {}
 
 auto ShaderProgram::get_uniform_location(std::string_view path) const -> GLint {
     std::string temp{path};
@@ -41,21 +43,33 @@ auto ShaderProgram::get_uniform_location(std::string_view path) const -> GLint {
 auto ShaderProgram::on_camera_changed(
     const glm::mat4& view, const glm::mat4& projection
 ) -> void {
+    camera_dirty = camera_dirty || camera_view != view
+                || camera_projection != projection;
+    camera_view = view;
+    camera_projection = projection;
+}
+
+auto ShaderProgram::upload_camera() -> void {
+    if (!camera_dirty) {
+        return;
+    }
     set_shader_program();
-
-    const auto view_loc = get_uniform_location("viewMatrix");
-
-    const auto projection_loc = get_uniform_location("projectionMatrix");
-
-    if (view_loc >= 0) {
-        set_uniform(view_loc, view);
-    }
-
-    if (projection_loc >= 0) {
-        set_uniform(projection_loc, projection);
-    }
-
+    send("viewMatrix", camera_view);
+    send("projectionMatrix", camera_projection);
     unset_shader_program();
+    camera_dirty = false;
+}
+
+auto ShaderProgram::send(std::string_view name, const glm::vec3& value)
+    -> void {
+    send(name, value.x, value.y, value.z);
+}
+
+auto ShaderProgram::send_material(const Material& m) -> void {
+    send("material.ambient", m.ambient);
+    send("material.diffuse", m.diffuse);
+    send("material.specular", m.specular);
+    send("material.shininess", m.shininess);
 }
 
 auto ShaderProgram::set_uniform(GLint location, const glm::mat4& matrix)

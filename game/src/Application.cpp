@@ -1,5 +1,6 @@
 #include "Application.hpp"
 #include "zpg/core/GFObserver.hpp"
+#include "zpg/core/Renderer.hpp"
 #include <functional>
 #include <stdexcept>
 #define GLAD_GL_IMPLEMENTATION
@@ -20,24 +21,7 @@ Application::Application():
     glfw_context{GLFWContext()}, window{std::make_unique<Window>()} {}
 
 auto Application::print_info() noexcept -> void {
-    const auto* version
-        // NOLINTNEXTLINE
-        = reinterpret_cast<const char*>(glGetString(GL_VERSION));
-    const auto* vendor
-        // NOLINTNEXTLINE
-        = reinterpret_cast<const char*>(glGetString(GL_VENDOR));
-    const auto* renderer
-        // NOLINTNEXTLINE
-        = reinterpret_cast<const char*>(glGetString(GL_RENDERER));
-    // NOLINTNEXTLINE
-    const auto* shading_language_version = reinterpret_cast<const char*>(
-        glGetString(GL_SHADING_LANGUAGE_VERSION)
-    );
-
-    std::println("OpenGL Version: {}", version);
-    std::println("Vendor {}", vendor);
-    std::println("Renderer {}", renderer);
-    std::println("GLSL {}", shading_language_version);
+    Renderer::print_info();
     int major{};
     int minor{};
     int revision{};
@@ -57,13 +41,13 @@ auto Application::init() -> void {
     int width{};
     int height{};
     glfwGetFramebufferSize(window->get(), &width, &height);
-    glViewport(0, 0, width, height);
+    Renderer::set_viewport(width, height);
 
     glfwSetFramebufferSizeCallback(
         window->get(),
         // NOLINTNEXTLINE
         [](GLFWwindow*, int width, int height) -> void {
-            glViewport(0, 0, width, height);
+            Renderer::set_viewport(width, height);
         }
     );
 
@@ -86,10 +70,9 @@ auto Application::init() -> void {
 }
 
 auto Application::run(const std::function<void()>& loop_program) -> void {
-    glEnable(GL_DEPTH_TEST);
+    Renderer::setup_rendering();
     while (!glfwWindowShouldClose(window->get())) {
-        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        Renderer::setup_frame();
 
         loop_program();
 

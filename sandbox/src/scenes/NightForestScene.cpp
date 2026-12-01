@@ -38,38 +38,17 @@ auto SceneBuilder::create_night_forest_scene(
       .quadratic = 0.10f
     };
 
-    auto set_static_uniforms =
-        [&firefly](const std::shared_ptr<zg::ShaderProgram>& program) -> void {
+    for (const auto& program : {forest_program, ground_program}) {
         program->set_shader_program();
-
-        if (auto loc = program->get_uniform_location("lightColor"); loc != -1) {
-            program->set_uniform(
-                loc, firefly.color.r, firefly.color.g, firefly.color.b
-            );
-        }
-        if (auto loc = program->get_uniform_location("intensity"); loc != -1) {
-            program->set_uniform(loc, firefly.intensity);
-        }
-        if (auto loc = program->get_uniform_location("kc"); loc != -1) {
-            program->set_uniform(loc, firefly.constant);
-        }
-        if (auto loc = program->get_uniform_location("kl"); loc != -1) {
-            program->set_uniform(loc, firefly.linear);
-        }
-        if (auto loc = program->get_uniform_location("kq"); loc != -1) {
-            program->set_uniform(loc, firefly.quadratic);
-        }
-
+        program->send("lightColor", firefly.color);
+        program->send("intensity", firefly.intensity);
+        program->send("kc", firefly.constant);
+        program->send("kl", firefly.linear);
+        program->send("kq", firefly.quadratic);
         program->unset_shader_program();
-    };
-
-    set_static_uniforms(forest_program);
-    set_static_uniforms(ground_program);
-
+    }
     ground_program->set_shader_program();
-    ground_program->set_uniform(
-        ground_program->get_uniform_location("color"), 0.05f, 0.11f, 0.04f
-    );
+    ground_program->send("color", 0.05f, 0.11f, 0.04f);
     ground_program->unset_shader_program();
 
     // GROUND
@@ -135,12 +114,7 @@ auto SceneBuilder::create_night_forest_scene(
 
         for (const auto& program : {forest_program, ground_program}) {
             program->set_shader_program();
-            if (auto loc = program->get_uniform_location("lightPosition");
-                loc != -1) {
-                program->set_uniform(
-                    loc, light_position.x, light_position.y, light_position.z
-                );
-            }
+            program->send("lightPosition", light_position);
             program->unset_shader_program();
         }
     });

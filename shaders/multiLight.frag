@@ -90,7 +90,7 @@ float calculateSpotFalloff(Light light, vec3 L) {
     return pow(t, 3.0);
 }
 
-vec3 calculateLight(Light light, vec3 N, vec3 V, vec3 albedo) {
+vec3 calculateLight(Light light, vec3 N, vec3 V, vec3 v_color) {
     if (!light.enabled) {
         return vec3(0.0);
     }
@@ -132,7 +132,7 @@ vec3 calculateLight(Light light, vec3 N, vec3 V, vec3 albedo) {
 
     float spec = pow(max(dot(V, R), 0.0), max(material.shininess, 1.0));
 
-    vec3 diffuse = diff * material.diffuse * albedo;
+    vec3 diffuse = diff * material.diffuse * v_color;
 
     vec3 specular = spec * material.specular;
 
@@ -144,20 +144,20 @@ void main() {
     vec3 N = normalize(worldNormal);
     vec3 V = normalize(viewPosition - worldPosition);
 
-    vec3 albedo = vec3(1.0);
+    vec3 v_color = vec3(1.0);
 
     if (!hasTexture) {
-        albedo = vertexColor;
+        v_color = vertexColor;
     }
 
     if (hasTexture) {
-        albedo = texture(textureUnitID, vertexUV).rgb;
+        v_color = texture(textureUnitID, vertexUV).rgb;
     }
 
-    vec3 result = ambientLight * material.ambient * albedo;
+    vec3 result = ambientLight * material.ambient * v_color;
 
     for (int i = 0; i < numberOfLights; ++i) {
-        result += calculateLight(lights[i], N, V, albedo);
+        result += calculateLight(lights[i], N, V, v_color);
     }
 
     FragColor = vec4(result, 1.0);

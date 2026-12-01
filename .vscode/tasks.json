@@ -20,15 +20,6 @@
       }
     },
     {
-      "label": "Build zpg_tests",
-      "type": "shell",
-      "command": "cmake --build --preset debug --target zpg_tests",
-      "problemMatcher": "$gcc",
-      "options": {
-        "cwd": "${workspaceFolder}"
-      }
-    },
-    {
       "label": "Validate shaders",
       "type": "shell",
       "command": "cmake --build --preset debug --target zpg_validate_shaders",

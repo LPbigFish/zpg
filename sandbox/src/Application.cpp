@@ -37,24 +37,7 @@ Application::~Application() {
 }
 
 auto Application::print_info() noexcept -> void {
-    const auto* version
-        // NOLINTNEXTLINE
-        = reinterpret_cast<const char*>(glGetString(GL_VERSION));
-    const auto* vendor
-        // NOLINTNEXTLINE
-        = reinterpret_cast<const char*>(glGetString(GL_VENDOR));
-    const auto* renderer
-        // NOLINTNEXTLINE
-        = reinterpret_cast<const char*>(glGetString(GL_RENDERER));
-    // NOLINTNEXTLINE
-    const auto* shading_language_version = reinterpret_cast<const char*>(
-        glGetString(GL_SHADING_LANGUAGE_VERSION)
-    );
-
-    std::println("OpenGL Version: {}", version);
-    std::println("Vendor {}", vendor);
-    std::println("Renderer {}", renderer);
-    std::println("GLSL {}", shading_language_version);
+    Renderer::print_info();
     int major{};
     int minor{};
     int revision{};
@@ -365,29 +348,10 @@ auto Application::create_scenes() -> void {
     auto normals_right_program
         = std::make_shared<zg::ShaderProgram>(*vs_lighting, *fs_normals);
 
-    normals_wrong_program->set_shader_program();
-    normals_wrong_program->set_uniform(
-        normals_wrong_program->get_uniform_location("wrongNormals"), 1
-    );
-    normals_wrong_program->unset_shader_program();
-
     auto specular_wrong_program
         = std::make_shared<zg::ShaderProgram>(*vs_lighting, *fs_phong_wrong);
     auto specular_right_program
         = std::make_shared<zg::ShaderProgram>(*vs_lighting, *fs_phong);
-
-    for (const auto& program :
-         {specular_wrong_program, specular_right_program}) {
-        program->set_shader_program();
-        program->set_uniform(program->get_uniform_location("shininess"), 1.f);
-        program->set_uniform(
-            program->get_uniform_location("lightPosition"), 0.f, 0.f, -6.f
-        );
-        program->set_uniform(
-            program->get_uniform_location("color"), 0.85f, 0.25f, 0.15f
-        );
-        program->unset_shader_program();
-    }
 
     auto forest_program
         = std::make_shared<zg::ShaderProgram>(*vs_lighting, *fs_forest);
@@ -457,7 +421,9 @@ auto Application::create_scenes() -> void {
     //     );
     //     this->add_scene(std::move(scene9));
 
-    auto scene6 = SceneBuilder::create_slenderman_scene(skybox_program, multilight_program, fixed_shader_program);
+    auto scene6 = SceneBuilder::create_slenderman_scene(
+        skybox_program, multilight_program, fixed_shader_program
+    );
     this->add_scene(std::move(scene6));
 
     auto scene10 = SceneBuilder::create_plain_scene(
@@ -502,22 +468,22 @@ auto Application::run() -> void {
             window->get(), &framebuffer_width, &framebuffer_height
         );
 
-        if (auto hit = input_manager.process_stencil_click(
-                {window_width, window_height},
-                {framebuffer_width, framebuffer_height}
-            )) {
-            glm::ivec4 viewport{};
-            glGetIntegerv(GL_VIEWPORT, &viewport[0]);
-
-            scene.click(
-                click_mode,
-                hit->id,
-                hit->unproject(
-                    scene.get_camera().get_view(),
-                    scene.get_camera().get_projection(),
-                    viewport
-                )
-            );
+        if (auto click = input_manager.take_click()) {
+            if (auto hit = Renderer::pick(
+                    *click,
+                    {window_width, window_height},
+                    {framebuffer_width, framebuffer_height}
+                )) {
+                scene.click(
+                    click_mode,
+                    hit->id,
+                    hit->unproject(
+                        scene.get_camera().get_view(),
+                        scene.get_camera().get_projection(),
+                        Renderer::get_viewport()
+                    )
+                );
+            }
         }
 
         glfwSwapBuffers(window->get());

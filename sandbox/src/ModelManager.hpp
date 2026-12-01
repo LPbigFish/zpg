@@ -7,7 +7,6 @@
 #include <expected>
 #include <memory>
 #include <string>
-#include <utility>
 
 enum class ModelId : std::uint8_t {
     TriangleA,
@@ -47,16 +46,7 @@ class ModelManager {
     std::array<std::shared_ptr<const zpg::graphics::Model>, MODEL_COUNT> models;
 
     auto load(ModelId id, const zpg::graphics::MeshData& mesh)
-        -> std::expected<void, std::string> {
-        auto model = zpg::graphics::Model::create(mesh);
-        if (!model) {
-            return std::unexpected{std::move(model).error()};
-        }
-
-        models.at(static_cast<std::size_t>(id))
-            = std::make_shared<const zpg::graphics::Model>(std::move(*model));
-        return {};
-    }
+        -> std::expected<void, std::string>;
 
   public:
     static auto instance() -> ModelManager&;
